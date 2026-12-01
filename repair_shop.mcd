@@ -1,0 +1,19 @@
+% Atelier Phénix - MCD (syntaxe Mocodo)
+% R1 : un client possède un ou plusieurs appareils ; un appareil appartient à un seul client.
+CUSTOMER: customer_id, last_name, first_name, phone
+OWNS, 1N CUSTOMER, 11 DEVICE
+DEVICE: device_id, brand, model, imei
+% R2 : un appareil a un ou plusieurs tickets ; un ticket concerne un seul appareil.
+CONCERNS, 1N DEVICE, 11 REPAIR_TICKET
+REPAIR_TICKET: ticket_id, created_at, issue, status, quote_amount, quote_accepted, diagnostic_fee
+% R3 : un ticket est confié à au plus un technicien ; un technicien traite 0 à N tickets.
+HANDLES, 01 REPAIR_TICKET, 0N TECHNICIAN
+TECHNICIAN: technician_id, last_name, first_name
+% R7 : une réparation utilise 0 à N pièces, chacune en quantité ; une pièce sert à plusieurs réparations.
+USES, 0N REPAIR_TICKET, 0N SPARE_PART: quantity
+% R9 : chaque pièce a un seul fournisseur ; un fournisseur fournit une ou plusieurs pièces.
+SUPPLIER: supplier_id, name, phone
+SUPPLIES, 1N SUPPLIER, 11 SPARE_PART
+SPARE_PART: spare_part_id, name, stock_quantity
+% R4, R5, R6 : les statuts, le devis et le forfait sont des attributs de REPAIR_TICKET.
+% R8 : stock_quantity >= 0 est imposé dans le MPD (schema.sql).

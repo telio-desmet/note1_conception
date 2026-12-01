@@ -1,0 +1,46 @@
+@startuml activity
+skinparam shadowing false
+title Réparer l'appareil
+
+' Décisions : R5 (devis accepté), R6 (réparation possible), R8 (stock suffisant)
+' Boucle : R7 (zéro à plusieurs pièces, avec quantité)
+' Partitions : Technicien (R3), Stock de l'atelier (R8), Fournisseur (R9)
+
+|Technicien|
+start
+if (Devis accepté ?) then (oui)
+  :Recevoir le ticket au statut « diagnostiqué »;
+else (non)
+  :Rendre l'appareil avec le forfait de diagnostic de 19 € (R6);
+  stop
+endif
+:Lister les pièces nécessaires (pièce, quantité) (R7);
+
+repeat
+  |Stock de l'atelier|
+  :Vérifier le stock de la pièce suivante;
+  if (Stock suffisant ?) then (oui)
+  else (non)
+    |Fournisseur|
+    :Commander la pièce à son fournisseur attitré (R8, R9);
+    |Stock de l'atelier|
+    :Passer le ticket au statut « en attente de pièce » (R8);
+    :Réceptionner la pièce et augmenter le stock;
+  endif
+  :Diminuer le stock de la quantité utilisée (R8);
+  |Technicien|
+repeat while (Autres pièces à traiter ?) is (oui) not (non)
+
+:Passer le ticket au statut « en réparation »;
+:Réparer l'appareil;
+
+if (Réparation possible ?) then (oui)
+  :Passer le ticket au statut « prêt »;
+  :Envoyer le SMS « appareil prêt » (R10);
+else (non)
+  :Facturer le forfait de diagnostic (19 €) (R6);
+  :Passer le ticket au statut « rendu »;
+endif
+
+stop
+@enduml

@@ -1,0 +1,74 @@
+@startuml use_cases
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+' Acteurs primaires (ils déclenchent le suivi des réparations)
+actor "Client" as Customer <<primary>>
+actor "Réceptionniste" as Receptionist <<primary>>
+actor "Chef d'atelier" as Manager <<primary>>
+actor "Technicien" as Technician <<primary>>
+
+' Acteurs secondaires (systèmes ou partenaires sollicités)
+actor "Passerelle SMS" as SmsGateway <<secondary>>
+actor "Fournisseur" as Supplier <<secondary>>
+
+rectangle "Atelier Phénix - frontière du système" {
+  usecase "Ouvrir un ticket" as OpenTicket
+  usecase "Confier le ticket" as AssignTicket
+  usecase "Suivre le ticket" as TrackTicket
+  usecase "Diagnostiquer l'appareil" as DiagnoseDevice
+  usecase "Établir le devis" as IssueQuote
+  usecase "Répondre au devis" as AnswerQuote
+  usecase "Réparer l'appareil" as RepairDevice
+  usecase "Commander la pièce manquante" as OrderPart
+  usecase "Rendre l'appareil\n(forfait de diagnostic)" as ReturnDevice
+  usecase "Remettre l'appareil" as HandOverDevice
+
+  usecase "Notifier le client par SMS" as NotifySms <<abstrait>>
+  usecase "Notifier : devis prêt" as NotifyQuote
+  usecase "Notifier : appareil prêt" as NotifyDevice
+}
+
+Customer -- OpenTicket
+Receptionist -- OpenTicket
+Receptionist -- TrackTicket
+Receptionist -- HandOverDevice
+Customer -- HandOverDevice
+Manager -- AssignTicket
+Technician -- DiagnoseDevice
+Technician -- RepairDevice
+Customer -- AnswerQuote
+
+NotifySms -- SmsGateway
+OrderPart -- Supplier
+
+' include : le cas inclus est toujours exécuté par le cas de base
+' R5 : le diagnostic produit un devis.
+DiagnoseDevice ..> IssueQuote : <<include>>
+' R10 : le client est prévenu par SMS quand le devis est prêt.
+IssueQuote ..> NotifyQuote : <<include>>
+' R10 : le client est prévenu par SMS quand l'appareil est prêt.
+RepairDevice ..> NotifyDevice : <<include>>
+
+' extend : le cas extension n'est exécuté que sous une condition
+' R8 : si une pièce manque, l'atelier la commande au fournisseur.
+OrderPart .> RepairDevice : <<extend>>\n[stock insuffisant]
+' R6 : refus du devis ou réparation impossible => retour avec forfait de 19 €.
+ReturnDevice .> AnswerQuote : <<extend>>\n[devis refusé]
+ReturnDevice .> RepairDevice : <<extend>>\n[réparation impossible]
+
+' généralisation de cas : deux notifications spécialisées d'un même cas générique (R10)
+NotifyQuote --|> NotifySms
+NotifyDevice --|> NotifySms
+
+note bottom of NotifySms
+  Justifications (règles du sujet) :
+  include  - R5  : diagnostiquer produit le devis
+  include  - R10 : SMS devis prêt / appareil prêt
+  extend   - R8  : commander si stock insuffisant
+  extend   - R6  : rendre l'appareil si refus ou panne irréparable
+  généralisation - R10 : deux variantes de la notification SMS
+end note
+
+@enduml
