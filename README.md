@@ -13,6 +13,9 @@ Dossier à remettre (6 fichiers) :
 
 Conventions : identifiants anglais ; entités en `UPPERCASE` ; attributs UML en `lowerCamelCase` ; tables et colonnes en `snake_case`. Les libellés affichés peuvent être en français.
 
+## Accès au projet via le GitHub suivant :
+https://github.com/telio-desmet/note1_conception.git
+
 ## Comment vérifier le dossier
 
 1. **Diagrammes UML** — coller le contenu des `.puml` dans <https://plantuml.com> ou utiliser un PlantUML local :
